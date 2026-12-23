@@ -358,6 +358,18 @@ echo "Tools Hub"
         hyg = cleanup_hygiene(self.cfg)
         self.assertTrue(hyg["ok"])
 
+    def test_init_vault_supports_chinese_human_gallery_with_english_ai_memory(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            zh_cfg = MemoryConfig(project_name="Demo App", vault_root=Path(td) / "vault_zh", human_language="zh")
+            res = init_vault(zh_cfg, lang="zh")
+            self.assertTrue(res["ok"], res)
+            home_txt = (zh_cfg.paths.human_dir / "00_Home.md").read_text(encoding="utf-8")
+            self.assertIn("人类视图区主页", home_txt)
+            val = validate_vault(zh_cfg)
+            self.assertTrue(val["ok"], val)
+            self.assertEqual(val["ai_hanzi_violations"], [])
+            self.assertEqual(val["broken_wikilinks"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

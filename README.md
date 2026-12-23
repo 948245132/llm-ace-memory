@@ -1,15 +1,40 @@
+<div align="center">
+
 # LLM Context & ACE Memory Management System (`llm-ace-memory`)
+
+**中文 (当前)** · [**English**](./README_EN.md) · [**For AI Agents (`AGENTS.md`)**](./AGENTS.md)
 
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Dependencies: Zero](https://img.shields.io/badge/Dependencies-Zero%20Stdlib%20Only-2ea44f)](./pyproject.toml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](./LICENSE)
 [![Obsidian 2-Partition](https://img.shields.io/badge/Obsidian-2--Partition%20Vault-7C3AED?logo=obsidian&logoColor=white)](./vault_template)
 
-> **面向 LLM 与多智能体协作的轻量级上下文工程 & 自演化记忆管理框架**  
-> **四层记忆分层 × Obsidian 人机双区隔离 × 任务后按需 ACE 增量演化 × 结构化遗忘（RD-Forget）**  
-> 纯 Python 3.9+ 标准库实现，零第三方依赖，零后台轮询，开箱即用。
+**面向 LLM 与多智能体协作的轻量级上下文工程 & 自演化记忆管理框架**  
+四层记忆分层 × Obsidian 人机双区隔离 × 任务后按需 ACE 增量演化 × 结构化遗忘（RD-Forget）  
+纯 Python 3.9+ 标准库，零第三方依赖，支持中英文一键切换。
 
-[English README](./README_EN.md) · [详细架构规范](./docs/ARCHITECTURE.md) · [**遗忘机制与衰减规范**](./docs/FORGETTING_POLICY.md) · [Agent 接入模板](./templates/AGENTS_SNIPPET.md)
+[架构技术规范 (中文)](./docs/ARCHITECTURE_CN.md) · [Architecture (EN)](./docs/ARCHITECTURE.md) · [遗忘机制规范 (中文)](./docs/FORGETTING_POLICY.md) · [Forgetting Policy (EN)](./docs/FORGETTING_POLICY_EN.md) · [Agent 接入模板](./templates/AGENTS_SNIPPET.md)
+
+</div>
+
+---
+
+## 🚦 双入口导航：本仓库本身也分为「给人看」与「给 AI 看」
+
+为了让这套方法论**真正做到开箱即用**，本仓库自身也严格遵守「人机分离」原则：
+
+| 受众 | 入口文件 | 语言与定位 | 怎么用 |
+|---|---|---|---|
+| **👤 给人看（Human Zone）** | [README.md](./README.md) · [README_EN.md](./README_EN.md)<br>[docs/ARCHITECTURE_CN.md](./docs/ARCHITECTURE_CN.md) · [docs/FORGETTING_POLICY.md](./docs/FORGETTING_POLICY.md) | **中英文双语可切换**，含思维导图、流程图、论文出处与原理拆解 | 人类开发者用来理解架构、选型调参、阅读论文映射 |
+| **🤖 给 AI 看（AI Zone）** | [AGENTS.md](./AGENTS.md) · [CLAUDE.md](./CLAUDE.md)<br>[AI_BOOTSTRAP.md](./AI_BOOTSTRAP.md) · [llms.txt](./llms.txt) | **纯英文、确定性步骤清单**，无歧义、免废话 | **直接把仓库交给你的 AI，AI 读完立刻知道该干什么！** |
+
+### ⚡ 一句话让你的 AI 自动接入本系统（复制到 Claude Code / Cursor / Codex / Antigravity）
+
+```text
+请先读取仓库 https://github.com/948245132/llm-ace-memory 中的 AGENTS.md 和 AI_BOOTSTRAP.md，然后按里面的步骤，帮我把这套四层记忆与 ACE 上下文管理系统部署并接入我当前的工作区项目（人类视图区请使用中文 `--lang zh`）。
+```
+
+> AI 读到 `AGENTS.md` 和 `AI_BOOTSTRAP.md` 后会自动：① 分析你的目标项目 → ② 初始化双区 Obsidian 记忆库 → ③ 生成 `ace_memory.config.json` 与初始铁律/活跃前沿/契约表 → ④ 把运行协议写入你项目的 `AGENTS.md`/`CLAUDE.md` → ⑤ 跑完双链与打包自检后用中文向你汇报。
 
 ---
 
@@ -18,10 +43,16 @@
 ```mermaid
 mindmap
   root(("LLM 上下文与 ACE 记忆管理系统"))
+    P0["仓库自身双入口 (人机分离)"]
+      U1["Human Zone (中英双语)"]
+        U1a["README 与架构/遗忘文档"]
+      U2["AI Zone (纯英文零歧义)"]
+        U2a["AGENTS.md / CLAUDE.md / llms.txt"]
+        U2b["AI_BOOTSTRAP.md 一键部署 SOP"]
     P1["双区隔离 Obsidian 记忆库"]
       H1["01_Human_Gallery 人类视图区"]
-        H1a["设计文档与需求规格"]
-        H1b["可视化工具与工坊导航"]
+        H1a["支持 --lang zh 与 --lang en 切换"]
+        H1b["设计文档与可视化工具导航"]
         H1c["正文内联双链自动增强与断链校验"]
       A1["02_AI_MEMORY 机器视图区"]
         A1a["纯英文高密度表达 (可配置)"]
@@ -45,49 +76,26 @@ mindmap
         L3c["99_cold 默认零 Token 屏蔽 (RD-Forget)"]
     P3["三路零显存上下文装配器"]
       R1["Route A - exact 精确查表"]
-        R1a["直出 core_compact 与 contracts"]
-      R2["Route B - task 任务装配"]
-        R2a["按净战绩 helpful - 2*harmful 排序"]
-        R2b["硬预算守卫拒绝静默截断"]
-        R2c["UNTRUSTED_ARCHIVE_DATA 信任隔离围栏"]
-      R3["Route C - history 历史解锁"]
-        R3a["按需解封冷归档里程碑与退役规则"]
-      R4["混合零显存检索"]
-        R4a["精确子串匹配 + 内存 SQLite FTS5 Trigram"]
+      R2["Route B - task 按 helpful - 2*harmful 排序"]
+      R3["Route C - history 按需解封冷归档"]
+      R4["硬预算守卫 + 内存 SQLite FTS5 检索"]
     P4["任务后按需 ACE 演化与结构化遗忘"]
       E1["零轮询按需触发 (post-task)"]
-        E1a["任务结束时启动 告别后台空转"]
-        E1b["Ollama 执行后立即卸载显存至 0 GB"]
-      E2["Reflector + Curator 增量 Delta 机制"]
-        E2a["只输出 ADD / VOTE / MERGE / RETIRE / PROMOTE"]
-        E2b["严禁全文重写 Playbook 根治上下文坍缩"]
-      E3["确定性 Grow-and-Refine 与遗忘护栏"]
+        E1a["Ollama 执行后立即释放显存至 0 GB"]
+      E2["Reflector + Curator 增量 Delta Ops"]
+        E2a["严禁全文重写 Playbook 根治上下文坍缩"]
+      E3["确定性 Grow-and-Refine 合并器"]
         E3a["同域 Jaccard 去重 (重复 ADD 转 helpful+1)"]
-        E3b["负战绩自动遗忘 (harmful >= 3 且高于 helpful)"]
-        E3c["合并四重硬护栏 (同域 / 词重叠 / 反占位符 / 必须压缩)"]
-        E3d["结构化遗忘 != 物理删除 (冷区可按需唤醒)"]
+        E3b["负战绩自动遗忘 (harmful >= 3)"]
+        E3c["合并四重硬护栏 + 滚动回滚快照"]
     P5["零依赖多后端适配"]
-      B1["纯 Python 3.9+ 标准库零 pip 依赖"]
-      B2["本地 Ollama 与任意 OpenAI 兼容接口"]
-      B3["离线确定性模式 (--no-llm)"]
+      B1["纯 Python 3.9+ 标准库"]
+      B2["Ollama / OpenAI 兼容 / --no-llm 离线"]
 ```
 
 ---
 
-## 二、为什么需要这套架构？
-
-在长期运行的 Agent / Coding Assistant 工程中，传统的「长上下文硬塞」或「Markdown 无限追加」很快会遇到四个核心痛点：
-
-| 传统痛点 | 本架构的工程解法 |
-|---|---|
-| **无限追加导致上下文腐烂（Context Rot）** | 贯彻 **主动清理合并 > 无限追加**：L2 活跃前沿硬上限 `4.5K`，超限旧节自动迁入冷归档；L1 草稿纸任务结束即清理 |
-| **总结重写导致上下文坍缩（Brevity Bias / Context Collapse）** | 落地 **ACE（ICLR 2026）增量 Delta 架构**：LLM 严禁全文重写 Playbook，只输出原子操作，由确定性 Python 合并器执行生长与精炼 |
-| **错误/过期经验长期污染 Prompt** | 建立 **结构化遗忘机制（[详见遗忘文档](./docs/FORGETTING_POLICY.md)）**：`harmful >= 3` 自动退役至 `99_cold/`，平时 0 Token 屏蔽，按需 `--mode history` 唤醒 |
-| **人机混写互相干扰 + 后台常驻吃显存** | Obsidian 物理切分为 **人类视图区** 与 **AI 纯英文记忆区**；**任务后按需触发**，跑完自动释放本地 Ollama 显存至 `0 GB` |
-
----
-
-## 三、运行时与任务后 ACE 演化闭环
+## 二、运行时与任务后 ACE 演化闭环
 
 ```mermaid
 flowchart LR
@@ -127,9 +135,9 @@ flowchart LR
 
 ---
 
-## 四、记忆演化与结构化遗忘状态机
+## 三、记忆演化与结构化遗忘状态机
 
-> 完整的四层遗忘策略、衰减阈值、冷区唤醒与误忘恢复流程请阅读独立文档 👉 [**docs/FORGETTING_POLICY.md**](./docs/FORGETTING_POLICY.md)
+> 完整的四层差异化遗忘规则、冷区按需唤醒与误忘复活步骤见 👉 [**docs/FORGETTING_POLICY.md**](./docs/FORGETTING_POLICY.md)（[English](./docs/FORGETTING_POLICY_EN.md)）
 
 ```mermaid
 stateDiagram-v2
@@ -145,40 +153,57 @@ stateDiagram-v2
 
 ---
 
-## 五、仓库目录结构（纯净空架构）
+## 四、借鉴论文与工程代码映射表（Research Foundations）
+
+本框架的每一项核心机制均有明确的学术论文依据，并做了轻量化、零依赖的工程取舍：
+
+| 论文 / 研究 | 作者与发表 | 核心思想 | 本仓库的具体实现位置 |
+|---|---|---|---|
+| **ACE**: *Agentic Context Engineering: Evolving Contexts for Self-Improving Language Models* | Qizheng Zhang, Changran Hu, James Y. Zou, Kunle Olukotun et al. (ICLR 2026, [`arXiv:2510.04618`](https://arxiv.org/abs/2510.04618)) | 冻结模型权重，用 `Generator → Reflector → Curator` 输出**增量 Delta** + `Grow-and-Refine` 演化 Playbook，根治 Brevity Bias 与 Context Collapse | `ace_engine.py` (`run_ace_reflect_curate`, `apply_ace_deltas`)、`hub.py` (`ace_battle_score`, `rules_compact.jsonl`) |
+| **MemGPT**: *Towards LLMs as Operating Systems* | Charles Packer, Sarah Wooders, Ion Stoica, Joseph E. Gonzalez et al. ([`arXiv:2310.08560`](https://arxiv.org/abs/2310.08560)) | 将 LLM 上下文类比 OS 虚拟内存，划分为 Core / Working / Archive 分级治理 | `hub.py` 四层记忆体系（`10_core` / `20_active` / `30_rules` / `99_cold`） |
+| **Filesystem-Based Memory**: *Organization, Evolution, and Sustainability* | Sizhe Zhou, Sheldon Yu, ..., Jiawei Han ([`arXiv:2607.26637`](https://arxiv.org/abs/2607.26637)) | 以文件系统目录树作为 Agent 长期记忆，研究完整生命周期（Organize / Evolve / Sustain），强调「主动清理合并」优于「无限追加」 | `ace_engine.py` (`slim_memory`, `cleanup_hygiene`, `post-task`)、`vault_sync.py` |
+| **RD-Forget**: *What Should an Agent Forget? Separating What Is Stored from What Is Used* | Yuhang Li, Yuchen Li ([`arXiv:2609.10263`](https://arxiv.org/abs/2609.10263)) | 将「物理持久存储」与「运行时上下文准入」彻底分离：过期信息不物理删除，但在默认视图中 0 Token 屏蔽、历史查询时按需解封 | `hub.py` (`pack_context --mode history`)、`99_cold/` 默认屏蔽机制 |
+| **MoM / P-Mem**: *Memory of Memory* | Bowen Qin, Yao Lu ([`arXiv:2609.25054`](https://arxiv.org/abs/2609.25054)) | 只暴露简洁的 Active Frontier（活跃前沿），被替代的旧状态以结构化血缘留存以支持 100% 纠错回滚 | `20_active/active_state.md`（≤4.5K 上限）、`merged_into` / `merged_from` 溯源与 `.ace_memory/backups/` 滚动快照 |
+| **Memory Portability**: *Does Your Agent's Memory Survive a Model Upgrade?* | Ankit Goyal, Jaideep Ray (LinkedIn, [`arXiv:2609.05339`](https://arxiv.org/abs/2609.05339)) | 自由文本笔记在跨模型迁移时掉点严重，而固定 Schema 的结构化记忆可实现近乎零损耗的跨模型交接 | `02_AI_MEMORY/` 固定 Schema JSON/JSONL（`core_compact.json`, `contracts.json`, `rules_compact.jsonl`） |
+| **Authority Collapse**: *When Memory Becomes Authority* | [`arXiv:2608.01679`](https://arxiv.org/abs/2608.01679) | 记忆整合若丢失来源边界会导致严重越权；归档记忆不能反向篡改高层红线 | `hub.py` 中的 `<!-- UNTRUSTED_ARCHIVE_DATA -->` 围栏、L0 Core 不可被覆盖与 RETIRE 保护 |
+| **SCM**: *Self-Controlled Memory* & *Sleep-Consolidated Memory* | [`arXiv:2304.13343`](https://arxiv.org/abs/2304.13343) / [`arXiv:2604.20943`](https://arxiv.org/abs/2604.20943) | 按需三路分流检索 + 任务间隙离线整合与算法遗忘，降低在线推理开销 | `hub.py` 三路装配（`exact` / `task` / `history`）+ 任务后离线 `post-task` 整合 |
+| **MemoryBank**: *Enhancing LLMs with Long-Term Memory* | Wanjun Zhong, Lianghong Guo et al. (AAAI 2024, [`arXiv:2305.10250`](https://arxiv.org/abs/2305.10250)) | 分层记忆留存与高频访问强化 | `rules_compact.jsonl` 的 `hits` 访问计数与战绩排序加权 |
+
+> **致谢与延伸阅读**：本系统的记忆管理思路亦受开源教程 [Haozhe-Xing/agent_learning](https://github.com/Haozhe-Xing/agent_learning)（《从零开始学 AI Agent 开发》记忆系统与上下文工程章节）启发整理并落地。
+
+---
+
+## 五、仓库目录结构
 
 ```text
 llm-ace-memory/
-├── README.md                          # 中文主文档（含思维导图、闭环图与快速上手）
-├── README_EN.md                       # English README
-├── LICENSE                            # Apache-2.0 开源协议
-├── pyproject.toml                     # 零依赖 Python 包配置（提供 ace-mem 命令）
-├── .env.example                       # 环境变量配置模板（Ollama / OpenAI 兼容）
-├── ace_memory.config.example.json     # 完整 JSON 配置模板（预算/域名/遗忘阈值/双链）
+├── AGENTS.md                          # [给 AI 看] 通用 Agent 首读入口与 6 条硬红线
+├── CLAUDE.md                          # [给 AI 看] Claude Code 自动加载入口
+├── AI_BOOTSTRAP.md                    # [给 AI 看] AI 一键部署与接入任意项目的确定性 SOP
+├── llms.txt                           # [给 AI 看] 面向大模型的仓库全景索引清单
 │
-├── src/ace_memory/
+├── README.md                          # [给人看] 中文主文档（含思维导图、闭环图与论文表）
+├── README_EN.md                       # [给人看] English Full-Parity README
+├── docs/
+│   ├── ARCHITECTURE_CN.md             # [给人看] 详细技术架构规范（中文）
+│   ├── ARCHITECTURE.md                # [给人看] Technical Architecture Spec (English)
+│   ├── FORGETTING_POLICY.md           # [给人看] 遗忘机制与记忆衰减规范（中文）
+│   └── FORGETTING_POLICY_EN.md        # [给人看] Forgetting & Active Decay Policy (English)
+│
+├── src/ace_memory/                    # 零依赖 Python 3.9+ 标准库核心引擎
 │   ├── config.py                      # 统一配置加载器（CLI > Env > JSON > 默认值）
-│   ├── llm_client.py                  # 零依赖 HTTP 客户端（支持 Ollama 显存卸载 & OpenAI 兼容）
-│   ├── hub.py                         # 四层记忆存储 + 三路装配器 + 草稿纸 + 混合 FTS5 检索
-│   ├── ace_engine.py                  # 任务后按需 ACE Reflector/Curator + Grow-and-Refine 合并器 + 瘦身
-│   ├── vault_sync.py                  # Obsidian 双区同步 + 正文双链增强 + 断链/纯英文校验
+│   ├── llm_client.py                  # Ollama (含显存卸载) & OpenAI 兼容 HTTP 客户端
+│   ├── hub.py                         # 四层记忆存储 + 三路装配器 + 草稿纸 + FTS5 混合检索
+│   ├── ace_engine.py                  # 任务后按需 ACE Reflector/Curator + Grow-and-Refine 合并器
+│   ├── vault_sync.py                  # Obsidian 双区同步 + 正文双链增强 + 断链/语言校验
 │   └── cli.py                         # 统一命令行入口 `ace-mem`
 │
 ├── vault_template/                    # 纯净空白的 Obsidian 双区模板骨架（零私有数据）
-│   ├── .obsidian/graph.json           # 双簇图谱配色配置
-│   ├── 01_Human_Gallery/              # 人类视图区（空模板）
-│   └── 02_AI_MEMORY/                  # AI 纯英文工作记忆区（空模板）
-│       ├── 00_AI_HUB.md
-│       ├── 00_AI_INDEX.json
-│       ├── 10_core/                   # L0 核心铁律（core_rules.md / core_compact.json）
-│       ├── 20_active/                 # L1 草稿纸 + L2 活跃前沿 + 精确契约表
-│       ├── 30_rules/                  # L3 ACE Playbook（rules_compact.jsonl / rules_index.md）
-│       └── 99_cold/                   # RD-Forget 冷归档（里程碑 / 退役规则 / 演化日志）
-│
-├── templates/AGENTS_SNIPPET.md        # 可直接粘贴到 AGENTS.md / CLAUDE.md 的接入规范
-├── docs/
-│   ├── ARCHITECTURE.md                # 深度技术规范（Schema / Delta Ops / 护栏细则）
-│   └── FORGETTING_POLICY.md           # 遗忘机制与记忆衰减规范（四层衰减 / RD-Forget / 回滚恢复）
+├── templates/AGENTS_SNIPPET.md        # 粘贴到目标项目 AGENTS.md 的标准运行协议
+├── ace_memory.config.example.json     # 完整 JSON 配置模板
+├── .env.example                       # 环境变量配置模板
+├── .gitignore                         # 密钥/运行时记忆库/Obsidian 临时文件忽略清单
+├── pyproject.toml                     # 零依赖包定义（提供 `ace-mem` 命令）
 └── tests/test_ace_memory.py           # 零外部依赖单元测试套件
 ```
 
@@ -200,13 +225,15 @@ pip install -e .
 ace-mem --help
 ```
 
-### 2. 初始化一个全新的空白双区 Obsidian 记忆库
+### 2. 初始化空白双区 Obsidian 记忆库（支持中英文切换）
 
 ```bash
-ace-mem --vault ./my_vault init
-```
+# 人类视图区使用中文模板，AI 记忆区保持纯英文高密度存储
+ace-mem --vault ./my_vault init --lang zh
 
-直接用 Obsidian 打开 `./my_vault`，即可看到双簇分色的 `01_Human_Gallery/` 与 `02_AI_MEMORY/` 图谱视图。
+# 或者人类视图区也使用英文模板
+ace-mem --vault ./my_vault init --lang en
+```
 
 ### 3. 日常三步工作流（任务前 → 任务中 → 任务后）
 
@@ -223,7 +250,7 @@ ace-mem --vault ./my_vault pack --mode history --query migration
 # ② 任务中：将临时推理与中间状态写入 L1 草稿纸（不污染 active_state.md）
 ace-mem --vault ./my_vault scratch set T-101 finding "Added explicit 15s HTTP timeout"
 
-# ③ 任务后：按需触发 ACE 演化闭环（瘦身 + 增量去重/投票/合并 + Obsidian 同步 + 显存卸载）
+# ③ 任务后：按需触发 ACE 演化闭环（瘦身 + 增量去重/投票/合并 + Obsidian 同步 + 释放显存）
 ace-mem --vault ./my_vault post-task \
   --task "fix-http-timeout" \
   --outcome pass \
@@ -236,11 +263,12 @@ ace-mem --vault ./my_vault post-task \
 
 ---
 
-## 七、多 LLM 后端配置
+## 七、多 LLM 后端配置与测试
 
 ```bash
 cp ace_memory.config.example.json ace_memory.config.json
 cp .env.example .env
+python3 -m unittest discover -s tests -v
 ```
 
 | 后端模式 | `provider` | `base_url` 示例 | 特性 |
@@ -248,26 +276,6 @@ cp .env.example .env
 | **本地 Ollama（推荐低成本）** | `ollama` | `http://127.0.0.1:11434` | `pass` 用小模型、`fail` 自动升级强模型；跑完发送 `keep_alive: 0` 立即释放显存至 `0 GB` |
 | **OpenAI 兼容接口** | `openai` | `https://api.openai.com/v1` / vLLM / LM Studio / DeepSeek / OpenRouter | 通过 `ACE_LLM_API_KEY` 读取密钥，JSON Mode 严格约束输出 |
 | **纯确定性离线模式** | 任意 + `--no-llm` | 无需网络 | 完整保留四层记忆、三路装配、自动遗忘瘦身、手动投票与 Obsidian 同步 |
-
----
-
-## 八、自动化测试
-
-```bash
-python3 -m unittest discover -s tests -v
-```
-
-已覆盖双区初始化、三路装配与硬预算拒绝截断、ACE 净战绩排序、Jaccard 去重转投票、有害规则自动退役遗忘、四重 `MERGE` 护栏、L2 活跃前沿超限冷归档、内存 SQLite FTS5 混合检索以及 Obsidian 正文双链防嵌套校验。
-
----
-
-## 九、参考研究与理论基础
-
-- **MemGPT** — 操作系统分层虚拟内存隐喻（Core / Working / Archive）
-- **Working Memory & Scratchpad** — 任务级短期草稿纸隔离与按时回收
-- **ACE (Agentic Context Engineering, ICLR 2026, `arXiv:2510.04618`)** — `Generator → Reflector → Curator` 增量 Delta 更新与 `Grow-and-Refine` 上下文演进，无需微调模型权重即可持续自我改进
-- **RD-Forget / Memory-of-Memories (MoM)** — 结构化遗忘与零 Token 冷归档屏蔽，支持按需历史溯源
-- **File-System Memory Lifecycle** — 完整文件系统记忆生命周期（Organize / Evolve / Sustain），主动清理合并优于无限追加
 
 ---
 

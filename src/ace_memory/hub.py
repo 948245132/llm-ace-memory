@@ -105,11 +105,18 @@ def ace_battle_score(rule: dict[str, Any]) -> tuple[int, int, str]:
 # Vault Initialization (Empty Decoupled Skeleton)
 # ============================================================
 
-def init_vault(cfg: MemoryConfig, force: bool = False) -> dict[str, Any]:
-    """Initialize a clean, empty 2-partition Obsidian vault skeleton."""
+def init_vault(cfg: MemoryConfig, force: bool = False, lang: str | None = None) -> dict[str, Any]:
+    """Initialize a clean, empty 2-partition Obsidian vault skeleton.
+
+    `lang` controls the Human Gallery starter template language ("en" or "zh"),
+    while `02_AI_MEMORY/` remains machine-first English by default (`ai_english_only`).
+    """
     p = cfg.paths
     today = today_str()
     ts = now_iso()
+    human_lang = (lang or cfg.human_language or "en").strip().lower()
+    if human_lang not in ("en", "zh"):
+        human_lang = "en"
 
     for d in (
         p.human_dir / "01_Design_Docs",
@@ -123,11 +130,91 @@ def init_vault(cfg: MemoryConfig, force: bool = False) -> dict[str, Any]:
     ):
         d.mkdir(parents=True, exist_ok=True)
 
-    seed_files: dict[Path, str] = {
-        p.human_dir / "00_Home.md": f"""---
+    if human_lang == "zh":
+        human_home = f"""---
 id: human-home
 type: gallery-home
 audience: human
+lang: zh
+status: active
+verified_at: {today}
+summary: "人类视图区主页：设计文档、架构草图与本地可视化工具导航。"
+---
+
+# {cfg.project_name} · 人类视图区主页
+
+> 本分区（`{cfg.human_partition}/`）仅存放给人阅读的设计文档、架构图谱与可视化工具入口。
+> AI 之间自主维护的工作记忆与 ACE Playbook 物理隔离在 [[00_AI_HUB|{cfg.ai_partition}]]，平时无需手动维护。
+
+---
+
+## 核心导航
+
+| 区域 | 入口 | 说明 |
+|---|---|---|
+| **设计文档** | [[design_template]] | 产品设计稿、模块架构、角色/系统设定模板 |
+| **编译器与可视化工具** | [[tools_hub]] | 本地网页工坊、预览器、监控台与调试工具入口 |
+| **AI 记忆中枢** | [[00_AI_HUB]] | AI 内部四层记忆与任务后 ACE 演化状态总览 |
+
+---
+
+## 快速使用提示
+
+- 用你的实际项目设计稿替换 [[design_template]]。
+- 在 [[tools_hub]] 登记常用的可视化工具与本地网页端口。
+- 运行 `ace-mem vault-sync` 会自动增强正文内联双链并校验零断链。
+"""
+        human_design = f"""---
+id: design-doc-template
+type: design-doc
+audience: human
+lang: zh
+status: active
+verified_at: {today}
+summary: "人类编写设计文档的空白起始模板。"
+---
+
+# 设计文档模板
+
+> 返回：[[00_Home]] ｜ 工具导航：[[tools_hub]]
+
+## 1. 目标与背景
+
+<!-- 在此描述需求目标、用户场景与边界条件。 -->
+
+## 2. 架构与视觉展示
+
+<!-- 在此插入示意图、截图，或使用 `[[wikilinks]]` 串联相关文档。 -->
+
+## 3. 验收标准
+
+- [ ] 验收条件 1
+- [ ] 验收条件 2
+"""
+        human_tools = f"""---
+id: tools-hub
+type: tool-hub
+audience: human
+lang: zh
+status: active
+verified_at: {today}
+summary: "面向人类的可视化编译器、调试工坊与网页工具导航。"
+---
+
+# 编译器与可视化工具导航
+
+> 返回：[[00_Home]] ｜ 设计文档：[[design_template]]
+
+| 工具名称 | 访问地址 / 启动命令 | 用途说明 |
+|---|---|---|
+| _示例可视化工具_ | `http://127.0.0.1:3000` | _替换为你的本地开发/预览工坊_ |
+"""
+    else:
+        human_home = f"""---
+id: human-home
+type: gallery-home
+audience: human
+lang: en
 status: active
 verified_at: {today}
 summary: "Human-facing gallery home: design docs, architecture specs, and visual tools."
@@ -155,11 +242,12 @@ summary: "Human-facing gallery home: design docs, architecture specs, and visual
 - Replace [[design_template]] with your real project design documents.
 - Register local dev tools or visualizers in [[tools_hub]].
 - In-body Obsidian `[[wikilinks]]` are automatically enriched and validated on `ace-mem vault-sync`.
-""",
-        p.human_dir / "01_Design_Docs" / "design_template.md": f"""---
+"""
+        human_design = f"""---
 id: design-doc-template
 type: design-doc
 audience: human
+lang: en
 status: active
 verified_at: {today}
 summary: "Blank starter template for human-authored design documents."
@@ -181,11 +269,12 @@ summary: "Blank starter template for human-authored design documents."
 
 - [ ] Criterion 1
 - [ ] Criterion 2
-""",
-        p.human_dir / "02_Tools_and_Visualizers" / "tools_hub.md": f"""---
+"""
+        human_tools = f"""---
 id: tools-hub
 type: tool-hub
 audience: human
+lang: en
 status: active
 verified_at: {today}
 summary: "Registry of human-facing web tools, compilers, and visualizers."
@@ -198,7 +287,12 @@ summary: "Registry of human-facing web tools, compilers, and visualizers."
 | Tool | URL / Command | Purpose |
 |---|---|---|
 | _Example Visualizer_ | `http://127.0.0.1:3000` | _Replace with your project's dev/preview tool_ |
-""",
+"""
+
+    seed_files: dict[Path, str] = {
+        p.human_dir / "00_Home.md": human_home,
+        p.human_dir / "01_Design_Docs" / "design_template.md": human_design,
+        p.human_dir / "02_Tools_and_Visualizers" / "tools_hub.md": human_tools,
         p.core_rules: f"""---
 id: l0-core-rules
 type: core-rules

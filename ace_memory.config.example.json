@@ -5,6 +5,7 @@
   "vault_root": "./vault",
   "human_partition": "01_Human_Gallery",
   "ai_partition": "02_AI_MEMORY",
+  "human_language": "en",
   "ai_english_only": true,
   "budgets": {
     "default_pack_chars": 16000,

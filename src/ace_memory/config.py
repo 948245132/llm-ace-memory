@@ -110,6 +110,7 @@ class MemoryConfig:
     vault_root: Path = field(default_factory=lambda: Path("./vault"))
     human_partition: str = "01_Human_Gallery"
     ai_partition: str = "02_AI_MEMORY"
+    human_language: str = "en"
     ai_english_only: bool = True
 
     # Budgets & retention caps (Anti-Append-Only)
@@ -215,6 +216,9 @@ def load_config(
             cfg.vault_root = vr if vr.is_absolute() else (json_file.parent / vr)
         cfg.human_partition = str(raw.get("human_partition", cfg.human_partition))
         cfg.ai_partition = str(raw.get("ai_partition", cfg.ai_partition))
+        hl = str(raw.get("human_language", cfg.human_language)).strip().lower()
+        if hl in ("en", "zh"):
+            cfg.human_language = hl
         cfg.ai_english_only = _as_bool(raw.get("ai_english_only"), cfg.ai_english_only)
 
         budgets = raw.get("budgets") or {}
@@ -273,6 +277,10 @@ def load_config(
         cfg.reflector_model = env_get("ACE_REFLECTOR_MODEL") or cfg.reflector_model
     if env_get("ACE_UNLOAD_OLLAMA") is not None:
         cfg.unload_after_post_task = _as_bool(env_get("ACE_UNLOAD_OLLAMA"), cfg.unload_after_post_task)
+    if env_get("ACE_HUMAN_LANG"):
+        hl_env = (env_get("ACE_HUMAN_LANG") or "en").strip().lower()
+        if hl_env in ("en", "zh"):
+            cfg.human_language = hl_env
     if env_get("ACE_AI_ENGLISH_ONLY") is not None:
         cfg.ai_english_only = _as_bool(env_get("ACE_AI_ENGLISH_ONLY"), cfg.ai_english_only)
 

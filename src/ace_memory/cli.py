@@ -35,6 +35,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="cmd", required=True)
 
     p_init = sub.add_parser("init", help="Initialize a clean empty 2-partition Obsidian vault skeleton")
+    p_init.add_argument("--lang", choices=["en", "zh"], default=None, help="Human Gallery starter language (en or zh; AI memory stays English)")
     p_init.add_argument("--force", action="store_true", help="Overwrite existing template files")
 
     sub.add_parser("status", help="Inspect 4-layer memory health, sizes, and budgets")
@@ -96,7 +97,7 @@ def main(argv: list[str] | None = None) -> int:
     cfg = load_config(config_path=args.config or None, vault_override=args.vault or None)
 
     if args.cmd == "init":
-        res = init_vault(cfg, force=args.force)
+        res = init_vault(cfg, force=args.force, lang=args.lang)
         _print_json(res)
         return 0 if res.get("ok") else 1
 

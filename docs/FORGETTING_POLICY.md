@@ -1,6 +1,8 @@
+**中文 (当前)** · [English](./FORGETTING_POLICY_EN.md) · [返回 README](./../README.md) · [架构规范](./ARCHITECTURE_CN.md)
+
 # 遗忘机制与记忆衰减规范（Forgetting & Active Decay Policy）
 
-> **核心原则：结构化遗忘 ≠ 物理删除（Structured Forgetting ≠ Deletion），主动清理合并 > 无限追加（Active Cleanup & Merge > Unbounded Append）。**
+> **核心原则：结构化遗忘 ≠ 物理删除（[RD-Forget, `arXiv:2609.10263`](https://arxiv.org/abs/2609.10263)），主动清理合并 > 无限追加（[Filesystem-Based Memory, `arXiv:2607.26637`](https://arxiv.org/abs/2607.26637)）。**
 
 在长期运行的 LLM Agent 系统中，**「记住一切」往往比「记不住」更危险**。当过期规则、历史调试草稿和已完结里程碑不断堆积进 Prompt，系统会迅速遭遇 **上下文腐烂（Context Rot）**、**新旧规则冲突** 与 **Token 成本失控**。
 
@@ -42,8 +44,6 @@ flowchart TD
 
 ## 二、四层差异化遗忘矩阵
 
-不同层级的记忆承担不同的工程职责，因此采用完全不同的衰减率与遗忘机制：
-
 | 记忆层级 | 对应存储文件 | 衰减策略 | 遗忘方式 | 默认 Prompt 占用 | 是否可溯源恢复 |
 |---|---|---|---|---|---|
 | **L0 Core（核心铁律）** | `10_core/core_rules.md`<br>`10_core/core_compact.json` | **`decay = 0.0`**（永不自动遗忘） | 严禁被 `slim`、`RETIRE` 或任何归档覆盖；仅允许人工显式修改 | 始终常驻（建议 ≤ 2.5K 字符） | Git 版本历史 |
@@ -56,95 +56,42 @@ flowchart TD
 
 ## 三、L3 ACE Playbook 的四种主动遗忘机制
 
-为了根治传统 LLM 记忆中常见的 **规则爆炸（Bloat）** 与 **全文重写坍缩（Context Collapse）**，L3 层从不一次性重写整个规则库，而是通过四种原子遗忘机制让 Playbook 保持高信噪比：
-
 ### 1. 语义去重折叠（Deduplication Folding）
-当任务后 `Reflector + Curator` 提议新增一条 `ADD` 规则时，确定性合并器 `apply_ace_deltas()` 会计算它与同域所有现役规则的词元 **Jaccard 相似度**：
+当任务后提议新增 `ADD` 规则时，合并器计算它与同域所有现役规则的词元 Jaccard 相似度：
 
 $$\text{Jaccard}(A, B) = \frac{|T(A) \cap T(B)|}{|T(A) \cup T(B)|}$$
 
-- 当 $\text{Jaccard} \ge 0.45$（默认 `dedup_jaccard_threshold`）时，系统**遗忘这条重复文本的新增请求**，转而给命中的既有规则执行 `helpful += 1`、`hits += 1`。
-- **效果**：高频有效的经验排名越来越靠前，而规则总数不会无意义膨胀。
+当 $\text{Jaccard} \ge 0.45$ 时，遗忘重复新增请求，转而给既有规则执行 `helpful += 1`、`hits += 1`。
 
 ### 2. 实战负反馈自动退役（Battle-Score Auto-Retirement）
-每条规则在任务装配时按 **ACE 净战绩公式** 降序排列：
+任务装配按 **ACE 净战绩公式** 降序排列：
 
 $$\text{NetScore} = \text{helpful} - 2 \times \text{harmful}$$
 
-有害反馈权重是正向反馈的 **2 倍**（一条错误经验造成的返工代价远大于一条好经验的收益）。一旦某条规则满足：
+当规则满足 `harmful >= 3` 且 `harmful > helpful` 时，自动切换为 `retired_harmful`（默认 0 Token，移入 `99_cold/superseded_rules.md`）。也可随时手动打负分：
 
-$$\text{harmful} \ge 3 \quad \text{且} \quad \text{harmful} > \text{helpful}$$
-
-系统会立即将其状态切换为 `retired_harmful`：
-- 不再参与默认 `pack --mode task`（Prompt 占用降为 **0 Token**）；
-- 自动投影至 `99_cold/superseded_rules.md` 留档审计；
-- 同样支持通过 CLI 手动打负分加速淘汰：
-  ```bash
-  ace-mem vote <RULE_ID> --harmful
-  ```
+```bash
+ace-mem vote <RULE_ID> --harmful
+```
 
 ### 3. 四重护栏精炼合并（Guarded Merge Forgetting）
-当同领域出现多条碎片化、高度重叠的规则时，Curator 可提交 `MERGE` Delta Op。只有**同时通过四道确定性 Python 护栏**才会执行合并遗忘：
-1. **硬同域交集**：源规则必须至少共享 1 个相同 `domain`；
-2. **最低词重叠度**：源规则间词元重叠 `Jaccard >= 0.08`（防止小模型把毫不相干的规则乱合）；
-3. **反占位符拦截**：拒绝 `Merged-Topic`、`Merged-Rule` 等模板占位 ID；
-4. **严格长度压缩**：合并后规则字符数必须严格小于源规则长度之和。
+同域冗余规则必须同时通过 **同域交集 + 最低词重叠 (`>= 0.08`) + 反占位符 ID + 严格压缩长度** 四重护栏才会合并，旧规则标记为 `merged_into:<NEW_ID>` 退出热区。
 
-合并成功后，旧规则标记为 `state: "merged_into:<NEW_ID>"` 退出热区，新规则继承全部 `helpful / harmful / hits` 累计战绩与 `merged_from` 血缘列表。
-
-### 4. 显式作废与代际替换（Explicit `RETIRE` / `[SUPERSEDED]`）
-当技术栈升级、接口重构导致某条历史经验彻底失效时：
-- 通过 `RETIRE` Delta Op 将其标记为 `retired`；
-- 或在规则文本中检测到 `[SUPERSEDED` 标记时，`pack --mode task` 也会自动过滤跳过，防止旧规范与新规范在上下文中“打架”。
+### 4. 显式作废与 `[SUPERSEDED]` 拦截
+通过 `RETIRE` 算子或在规则中标记 `[SUPERSEDED`，即可在默认 `pack --mode task` 中彻底静默过期经验。
 
 ---
 
-## 四、冷归档保护、按需唤醒与滚动回滚
-
-### 1. RD-Forget：遗忘但永不失忆
-默认情况下，所有进入 `99_cold/` 的历史里程碑与退役/合并规则消耗 **0 Token**。当排查历史回归、审计架构演变原因时，随时可以按需唤醒：
+## 四、按需唤醒、回滚安全网与调参
 
 ```bash
-# 按需解封冷归档里程碑与退役/合并规则（附带 UNTRUSTED_ARCHIVE_DATA 围栏）
+# 按需解封冷归档里程碑与退役/合并规则
 ace-mem pack --mode history --query <keyword>
 
-# 跨全库（含已退役规则与冷归档）零显存混合检索
+# 含冷归档与退役规则的零显存混合检索
 ace-mem search <keyword> --include-superseded
 ```
 
-### 2. 防误忘安全网：滚动回滚快照（Rolling Backups）
-每次 `slim`、`explicit_note` 或 `ace_delta` 发生写入前，引擎都会自动在 `<vault>/.ace_memory/backups/` 生成时间戳快照目录。同时为了防止备份目录本身成为新的「无限追加」垃圾场，系统强制执行滚动上限（默认 `max_rolling_backups = 20`），超出后自动淘汰最旧快照。
-
-### 3. 如何复活一条被误退役的规则
-如果某条规则因偶发环境故障被误判为 `retired_harmful`，只需：
-1. 在 `02_AI_MEMORY/30_rules/rules_compact.jsonl` 中找到对应 `id`；
-2. 将 `"state":"retired_harmful"` 改回 `"state":"active"` 并重置 `"harmful":0`；
-3. 运行 `ace-mem vault-sync` 刷新索引与 Obsidian 视图即可立即恢复。
-
----
-
-## 五、遗忘策略参数调优清单
-
-所有遗忘阈值均可在 `ace_memory.config.json` 中自由配置，无需修改源码：
-
-```json
-{
-  "budgets": {
-    "default_pack_chars": 16000,
-    "active_frontier_max_chars": 4500,
-    "scratchpad_stale_hours": 72,
-    "max_rolling_backups": 20
-  },
-  "ace": {
-    "dedup_jaccard_threshold": 0.45,
-    "merge_min_jaccard": 0.08,
-    "auto_retire_harmful_min": 3
-  }
-}
-```
-
-| 场景偏好 | 推荐调参建议 |
-|---|---|
-| **快速迭代 / 原型探索期**（规则变化快） | 调低 `scratchpad_stale_hours` 至 `24`，保持 `auto_retire_harmful_min = 2` 加速淘汰旧坑 |
-| **长期稳定大型工程**（高严谨性） | 保持 `active_frontier_max_chars = 4500`，提高 `auto_retire_harmful_min = 3~4`，防止偶发波动误退役 |
-| **小上下文窗口本地模型**（8K~16K） | 将 `default_pack_chars` 降至 `10000~12000`，`active_frontier_max_chars` 降至 `3000` |
+- **滚动快照**：每次瘦身/合并前自动保存至 `<vault>/.ace_memory/backups/`（默认最多保留 `20` 份）。
+- **复活误退役规则**：在 `rules_compact.jsonl` 中将 `"state":"retired_harmful"` 改回 `"state":"active"` 并重置 `"harmful":0`，再执行 `ace-mem vault-sync`。
+- **关键配置项**（`ace_memory.config.json`）：`active_frontier_max_chars` (`4500`)、`scratchpad_stale_hours` (`72`)、`dedup_jaccard_threshold` (`0.45`)、`auto_retire_harmful_min` (`3`)、`max_rolling_backups` (`20`)。

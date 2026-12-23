@@ -1,0 +1,39 @@
+# llm-ace-memory — Machine-First Repository Manifest (llms.txt)
+# Zero-dependency 4-layer LLM Context & ACE Memory Management System (Python 3.9+ stdlib)
+
+> Read the AI Zone first if you are an AI agent deploying or operating this framework.
+> Read the Human Zone if you are explaining the architecture, mind maps, or research papers to a human.
+
+## AI Zone (Machine-First · Pure English)
+- AGENTS.md: Universal agent entrypoint, two-zone map, and 6 non-negotiable invariants
+- CLAUDE.md: Claude Code pointer to AGENTS.md and AI_BOOTSTRAP.md
+- AI_BOOTSTRAP.md: Deterministic 6-step runbook for integrating this framework into any project
+- templates/AGENTS_SNIPPET.md: Drop-in protocol snippet to append to a target project's AGENTS.md / CLAUDE.md
+- ace_memory.config.example.json: Full JSON configuration schema (paths, budgets, domains, forgetting thresholds, LLM backend)
+- .env.example: Environment variable overrides for Ollama or OpenAI-compatible endpoints
+- src/ace_memory/config.py: Configuration loader (CLI > Env > JSON > Defaults)
+- src/ace_memory/llm_client.py: Zero-dependency HTTP client (Ollama + keep_alive=0 VRAM unload, OpenAI-compatible JSON mode)
+- src/ace_memory/hub.py: 4-layer store (L0 Core, L1 Scratchpad, L2 Frontier + Contracts, L3 ACE Playbook + Cold Archive), 3-route packer, hybrid FTS5 search
+- src/ace_memory/ace_engine.py: Post-task ACE Reflector/Curator Delta engine, deterministic Grow-and-Refine merger, active slimming, hygiene cleanup
+- src/ace_memory/vault_sync.py: 2-partition Obsidian vault sync, safe in-body wikilink enricher, broken/nested link & language validator
+- src/ace_memory/cli.py: Unified CLI (`ace-mem` / `python3 -m ace_memory`)
+- tests/test_ace_memory.py: Offline stdlib unittest regression suite (zero API/GPU required)
+- vault_template/: Clean empty 2-partition Obsidian vault skeleton (01_Human_Gallery + 02_AI_MEMORY)
+
+## Human Zone (Bilingual CN / EN)
+- README.md: Chinese primary guide with Mermaid Mind Map, ACE loop flowchart, state machine, paper table, quickstart
+- README_EN.md: English full-parity guide with Mermaid Mind Map, ACE loop flowchart, state machine, paper table, quickstart
+- docs/ARCHITECTURE.md: English technical specification (schemas, Delta Ops contract, 8 safety guards)
+- docs/ARCHITECTURE_CN.md: Chinese technical specification (Schema、Delta Ops 协议与八重安全护栏)
+- docs/FORGETTING_POLICY.md: Chinese 4-layer structured forgetting & RD-Forget specification
+- docs/FORGETTING_POLICY_EN.md: English 4-layer structured forgetting & RD-Forget specification
+
+## Core CLI Commands
+- `ace-mem --vault <dir> init [--lang en|zh]` : Scaffold empty 2-partition Obsidian vault
+- `ace-mem --vault <dir> pack --mode task|exact|history [--domain <d>] [--task <id>] [--query <q>] [--budget <n>]` : Assemble budgeted context
+- `ace-mem --vault <dir> scratch set|get|list|done|clear|prune [task_id] [key] [value]` : Manage L1 ephemeral task scratchpad
+- `ace-mem --vault <dir> vote <rule_id> [--harmful]` : Apply deterministic ACE battle score (+helpful / +harmful, auto-retires at harmful>=3)
+- `ace-mem --vault <dir> search <query> [--tier all|core|working|archive|human] [--include-superseded]` : Zero-VRAM exact + in-memory FTS5 search
+- `ace-mem --vault <dir> post-task --task "<en-summary>" --outcome pass|fail [--domain <d>] [--log <path>] [--note "<rule>"] [--close-task <id>] [--no-llm]` : Post-task ACE closure
+- `ace-mem --vault <dir> slim` : Enforce Active Frontier cap & prune done/stale scratchpad tasks
+- `ace-mem --vault <dir> vault-sync` : Sync Obsidian AI hub/indexes, enrich human wikilinks, validate 0 broken links
