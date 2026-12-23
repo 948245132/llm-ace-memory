@@ -1,25 +1,55 @@
-# Python
+# ==============================================================================
+# Python packaging, caches & tests
+# ==============================================================================
 __pycache__/
 *.py[cod]
 *$py.class
 *.egg-info/
+.eggs/
 dist/
 build/
 .pytest_cache/
 .mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 .venv/
 venv/
+env/
 
-# Environment & local overrides
+# ==============================================================================
+# Secrets, environment & local user overrides (never commit personal configs)
+# ==============================================================================
 .env
+.env.*
+!.env.example
 ace_memory.config.json
 
-# Runtime state & logs (generated inside user vaults)
+# ==============================================================================
+# Runtime vaults, logs, backups & temp artifacts
+# ==============================================================================
 .ace_memory/
 vault/
+my_vault/
 *.log
+*.tmp
+*.bak
 
-# OS / ExFAT metadata
+# ==============================================================================
+# Obsidian volatile local workspace state (keep graph.json in vault_template/)
+# ==============================================================================
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache
+
+# ==============================================================================
+# Editors / IDEs & OS / ExFAT metadata
+# ==============================================================================
+.vscode/
+.idea/
+*.swp
+*.swo
 .DS_Store
 ._*
 Thumbs.db
+Desktop.ini
