@@ -1,0 +1,46 @@
+{
+  "schema": "ace-ai-index-v1",
+  "lang": "en",
+  "updated_at": "2026-12-23T09:22:23-08:00",
+  "project_scope": "project:default",
+  "read_order": [
+    "10_core/core_compact.json",
+    "20_active/active_state.md",
+    "20_active/scratchpad.json",
+    "30_rules/rules_compact.jsonl"
+  ],
+  "sizes_bytes": {
+    "core_compact": 181,
+    "active_state": 639,
+    "contracts": 170,
+    "rules_compact": 0,
+    "cold_milestones": 508
+  },
+  "counts": {
+    "active_rules": 0,
+    "cold_rules": 0,
+    "active_scratchpad_tasks": 0,
+    "active_task_ids": []
+  },
+  "sha": {
+    "core_rules": "9b0adee9ba3d",
+    "active_state": "68936a2adf0e",
+    "rules_compact": "e3b0c44298fc"
+  },
+  "memory_manager": {
+    "provider": "ollama",
+    "fast_model": "qwen3:8b",
+    "reflector_model": "qwen3:8b",
+    "trigger_mode": "post-task (on-demand, zero polling)",
+    "status": "standby_on_demand",
+    "last_task": null,
+    "last_cycle": null
+  },
+  "cli": {
+    "pack_task": "ace-mem pack --domain <domain> [--task <id>]",
+    "pack_exact": "ace-mem pack --mode exact --query <key>",
+    "pack_history": "ace-mem pack --mode history --query <kw>",
+    "scratch": "ace-mem scratch set <task_id> <key> <value>",
+    "post_task": "ace-mem post-task --task '<summary>' --outcome pass|fail [--log <qa.log>] [--close-task <id>]"
+  }
+}

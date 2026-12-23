@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "project_name": "My Project",
+  "project_scope": "project:default",
+  "vault_root": "./vault",
+  "human_partition": "01_Human_Gallery",
+  "ai_partition": "02_AI_MEMORY",
+  "ai_english_only": true,
+  "budgets": {
+    "default_pack_chars": 16000,
+    "active_frontier_max_chars": 4500,
+    "scratchpad_stale_hours": 72,
+    "max_rolling_backups": 20
+  },
+  "ace": {
+    "dedup_jaccard_threshold": 0.45,
+    "merge_min_jaccard": 0.08,
+    "auto_retire_harmful_min": 3,
+    "valid_sections": ["strategy", "pitfall", "contract", "verify"],
+    "domains": {
+      "backend": ["api", "database", "sql", "server", "auth", "queue"],
+      "frontend": ["ui", "css", "react", "render", "browser", "component"],
+      "infra": ["docker", "ci", "deploy", "k8s", "env", "build"],
+      "testing": ["test", "pytest", "assert", "mock", "regression", "benchmark"],
+      "data": ["schema", "pipeline", "etl", "json", "csv", "parquet"]
+    },
+    "project_guard_terms": []
+  },
+  "llm": {
+    "provider": "ollama",
+    "base_url": "http://127.0.0.1:11434",
+    "api_key_env": "ACE_LLM_API_KEY",
+    "fast_model": "qwen3:8b",
+    "reflector_model": "qwen3:8b",
+    "num_ctx": 16384,
+    "num_predict": 900,
+    "temperature": 0.1,
+    "repeat_penalty": 1.15,
+    "disable_thinking": true,
+    "unload_after_post_task": true,
+    "timeout_seconds": 120
+  },
+  "obsidian": {
+    "inline_concept_links": [
+      ["Design Overview", "design_template"],
+      ["Tools Hub", "tools_hub"],
+      ["Active Frontier", "active_state"],
+      ["Core Rules", "core_rules"],
+      ["Playbook Index", "rules_index"],
+      ["Cold Archive", "milestones_archive"]
+    ]
+  }
+}

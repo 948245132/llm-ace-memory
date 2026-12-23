@@ -1,0 +1,72 @@
+{
+  "collapse-filter": true,
+  "search": "",
+  "showTags": true,
+  "showAttachments": false,
+  "hideUnresolved": false,
+  "showOrphans": true,
+  "collapse-color-groups": false,
+  "colorGroups": [
+    {
+      "query": "path:01_Human_Gallery/00_Home",
+      "color": {
+        "a": 1,
+        "rgb": 15906384
+      }
+    },
+    {
+      "query": "path:01_Human_Gallery/01_Design_Docs",
+      "color": {
+        "a": 1,
+        "rgb": 3718648
+      }
+    },
+    {
+      "query": "path:01_Human_Gallery/02_Tools_and_Visualizers",
+      "color": {
+        "a": 1,
+        "rgb": 3900150
+      }
+    },
+    {
+      "query": "path:02_AI_MEMORY/10_core",
+      "color": {
+        "a": 1,
+        "rgb": 10896873
+      }
+    },
+    {
+      "query": "path:02_AI_MEMORY/20_active",
+      "color": {
+        "a": 1,
+        "rgb": 6513638
+      }
+    },
+    {
+      "query": "path:02_AI_MEMORY/30_rules",
+      "color": {
+        "a": 1,
+        "rgb": 5668018
+      }
+    },
+    {
+      "query": "path:02_AI_MEMORY/99_cold",
+      "color": {
+        "a": 1,
+        "rgb": 8421504
+      }
+    }
+  ],
+  "collapse-display": false,
+  "showArrow": true,
+  "textFadeMultiplier": -1,
+  "nodeSizeMultiplier": 1.1,
+  "lineSizeMultiplier": 1.0,
+  "collapse-forces": true,
+  "centerStrength": 0.45,
+  "repelStrength": 12,
+  "linkStrength": 0.9,
+  "linkDistance": 220,
+  "scale": 1,
+  "close": false
+}
