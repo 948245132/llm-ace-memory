@@ -19,14 +19,29 @@
 
 ---
 
+## 💡 What Problems Does This Framework Solve?
+
+In long-horizon LLM & coding-agent projects, stuffing ever-longer prompts or endlessly appending to Markdown notes quickly hits four failure modes:
+
+1. **Context Rot from Unbounded Appends**: State docs bloat until stale decisions conflict with current rules, agents ignore core invariants, and token costs spike.  
+   👉 **Solution**: **4-Layer OS Memory Hierarchy** — immutable L0 Core (`decay = 0`), ephemeral L1 Scratchpad pruned on task close, size-capped L2 Active Frontier (`<= 4.5K` chars, overflow auto-archived), and battle-ranked L3 Playbook.
+2. **Brevity Bias & Context Collapse**: Asking an LLM to "summarize and rewrite" the entire ruleset erases concrete API names, numeric thresholds, and edge-case fixes into vague platitudes.  
+   👉 **Solution**: **ACE Incremental Delta Evolution** — LLMs never rewrite the full Playbook; they emit minimal atomic ops (`ADD` / `VOTE` / `MERGE` / `RETIRE`) applied by a deterministic Python Grow-and-Refine merger, enabling **self-improvement without fine-tuning model weights**.
+3. **Memory Poisoning vs. Catastrophic Amnesia**: Outdated or misleading rules keep sabotaging future runs, yet physically deleting them destroys historical traceability.  
+   👉 **Solution**: **Structured Forgetting (RD-Forget) + Battle-Score Retirement** — bullets are ranked by `helpful - 2*harmful`, auto-retire into `99_cold/` at `harmful >= 3` (0 tokens in normal runs), and remain 100% recallable on demand via `--mode history`.
+4. **Human-AI Noise, Cross-Model Degradation & Idle GPU Waste**: Humans need rich visual design docs while LLMs need dense fixed-schema memory; free-form notes degrade across model swaps, and polling daemons waste local VRAM.  
+   👉 **Solution**: **2-Partition Obsidian Vault** + **fixed-schema JSON/JSONL handoff** + **post-task on-demand execution** (zero polling; Ollama unloads immediately to `0 GB` idle VRAM).
+
+---
+
 ## 🚦 Two Entrypoints: Built Separately for Humans vs. AI Agents
 
 This repository dogfoods its own dual-audience architecture:
 
-| Audience | Files | Design | Purpose |
-|---|---|---|---|
-| **👤 For Humans (Human Zone)** | [README_EN.md](./README_EN.md) · [README.md](./README.md)<br>[docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) · [docs/FORGETTING_POLICY_EN.md](./docs/FORGETTING_POLICY_EN.md) | **Bilingual EN/CN switchable**, mind maps, flowcharts, and verified paper citations | Understand the architecture, forgetting model, and trade-offs |
-| **🤖 For AI Agents (AI Zone)** | [AGENTS.md](./AGENTS.md) · [CLAUDE.md](./CLAUDE.md)<br>[AI_BOOTSTRAP.md](./AI_BOOTSTRAP.md) · [llms.txt](./llms.txt) | **Pure English, deterministic runbook**, zero ambiguity | **Hand this repo to any AI agent and it immediately knows what to do!** |
+| Audience | Files | Purpose |
+|---|---|---|
+| **👤 For Humans (Human Zone)** | [README_EN.md](./README_EN.md) · [README.md](./README.md)<br>[docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) · [docs/FORGETTING_POLICY_EN.md](./docs/FORGETTING_POLICY_EN.md) | Understand the architecture, mind maps, forgetting model, and paper citations |
+| **🤖 For AI Agents (AI Zone)** | [AGENTS.md](./AGENTS.md) · [CLAUDE.md](./CLAUDE.md)<br>[AI_BOOTSTRAP.md](./AI_BOOTSTRAP.md) · [llms.txt](./llms.txt) | **Hand this repo to any AI agent and it immediately knows what to do!** |
 
 ### ⚡ One-Prompt Setup (Paste into Claude Code / Cursor / Codex / Antigravity)
 
@@ -201,6 +216,14 @@ python3 -m unittest discover -s tests -v
 ```
 
 Add `--no-llm` to `post-task` for deterministic offline execution at zero API / zero GPU cost.
+
+---
+
+## Open-source privacy
+
+Follow the [privacy checklist](./AGENTS.md#open-source-privacy). Verify the author, committer and sign-offs before committing. Use a public alias and GitHub noreply address. Review each outgoing commit, attachment and screenshot for personal details, machine paths, hostnames and credentials.
+
+Keep live vaults outside public repositories or verify that the target project ignores the entire vault before initialization. Use synthetic data in `vault_template/` and leave secrets blank in `.env.example`. Sanitize CLI output and logs before sharing them or sending them to remote models. If a credential leaks, pause publication and revoke or rotate it immediately.
 
 ---
 

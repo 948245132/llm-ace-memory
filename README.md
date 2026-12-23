@@ -19,14 +19,29 @@
 
 ---
 
+## 💡 这个框架解决了什么问题？
+
+在长期使用 LLM / Coding Agent 做复杂工程时，单纯靠「越塞越长的 Prompt」或「不断往 Markdown 里追加记录」很快会撞上四堵墙：
+
+1. **无限追加导致上下文腐烂（Context Rot）**：状态文档越写越长，新旧规范互相打架，AI 开始无视核心红线、Token 延迟和费用一路飙升。  
+   👉 **解法**：操作系统级 **四层记忆分层**（L0 核心铁律永不衰减 / L1 草稿纸任务结束即清 / L2 活跃前沿硬上限 `4.5K` 超限自动迁入冷区 / L3 策略库按战绩装配）。
+2. **全文重写导致上下文坍缩（Brevity Bias & Context Collapse）**：直接让大模型“总结重写整份经验文档”，几次迭代后具体的 API 名称、数值阈值和踩坑细节会全部蒸发成空话。  
+   👉 **解法**：落地 **ACE 增量 Delta 机制**，严禁 LLM 全文重写 Playbook，只输出原子增补/投票/合并指令，由确定性 Python 合并器完成生长与去重——**无需微调权重，小模型也能通过上下文演化持续变强**。
+3. **错误经验反复误导，直接删除又彻底失忆**：过时或错误的规则留在热区会不断把 Agent 带偏；一刀切删除又无法回溯历史原因。  
+   👉 **解法**：**结构化遗忘（RD-Forget）+ 实战计分淘汰**——规则按 `helpful - 2*harmful` 排序，`harmful >= 3` 自动退役至 `99_cold/`，平时 **0 Token 静默屏蔽**，需要查历史时 `--mode history` 一键唤醒。
+4. **人机文档混写互相干扰 + 跨模型迁移掉点 + 后台空转吃显存**：人类想看图文并茂的设计文档，AI 需要低噪声、固定 Schema 的机器内存；同时后台定时轮询会长期白占本地显存。  
+   👉 **解法**：**Obsidian 人机双区物理隔离** + **固定 Schema JSON/JSONL 跨模型无损交接** + **任务后按需触发（零轮询）**，本地 Ollama 跑完立刻卸载显存至 `0 GB`。
+
+---
+
 ## 🚦 双入口导航：本仓库本身也分为「给人看」与「给 AI 看」
 
 为了让这套方法论**真正做到开箱即用**，本仓库自身也严格遵守「人机分离」原则：
 
-| 受众 | 入口文件 | 语言与定位 | 怎么用 |
-|---|---|---|---|
-| **👤 给人看（Human Zone）** | [README.md](./README.md) · [README_EN.md](./README_EN.md)<br>[docs/ARCHITECTURE_CN.md](./docs/ARCHITECTURE_CN.md) · [docs/FORGETTING_POLICY.md](./docs/FORGETTING_POLICY.md) | **中英文双语可切换**，含思维导图、流程图、论文出处与原理拆解 | 人类开发者用来理解架构、选型调参、阅读论文映射 |
-| **🤖 给 AI 看（AI Zone）** | [AGENTS.md](./AGENTS.md) · [CLAUDE.md](./CLAUDE.md)<br>[AI_BOOTSTRAP.md](./AI_BOOTSTRAP.md) · [llms.txt](./llms.txt) | **纯英文、确定性步骤清单**，无歧义、免废话 | **直接把仓库交给你的 AI，AI 读完立刻知道该干什么！** |
+| 受众 | 入口文件 | 怎么用 |
+|---|---|---|
+| **👤 给人看（Human Zone）** | [README.md](./README.md) · [README_EN.md](./README_EN.md)<br>[docs/ARCHITECTURE_CN.md](./docs/ARCHITECTURE_CN.md) · [docs/FORGETTING_POLICY.md](./docs/FORGETTING_POLICY.md) | 人类开发者用来理解架构、思维导图、遗忘机制与论文映射 |
+| **🤖 给 AI 看（AI Zone）** | [AGENTS.md](./AGENTS.md) · [CLAUDE.md](./CLAUDE.md)<br>[AI_BOOTSTRAP.md](./AI_BOOTSTRAP.md) · [llms.txt](./llms.txt) | **直接把仓库交给你的 AI，AI 读完立刻知道该干什么！** |
 
 ### ⚡ 一句话让你的 AI 自动接入本系统（复制到 Claude Code / Cursor / Codex / Antigravity）
 
@@ -276,6 +291,14 @@ python3 -m unittest discover -s tests -v
 | **本地 Ollama（推荐低成本）** | `ollama` | `http://127.0.0.1:11434` | `pass` 用小模型、`fail` 自动升级强模型；跑完发送 `keep_alive: 0` 立即释放显存至 `0 GB` |
 | **OpenAI 兼容接口** | `openai` | `https://api.openai.com/v1` / vLLM / LM Studio / DeepSeek / OpenRouter | 通过 `ACE_LLM_API_KEY` 读取密钥，JSON Mode 严格约束输出 |
 | **纯确定性离线模式** | 任意 + `--no-llm` | 无需网络 | 完整保留四层记忆、三路装配、自动遗忘瘦身、手动投票与 Obsidian 同步 |
+
+---
+
+## 开源隐私检查
+
+提交前按[隐私规范](./AGENTS.md#open-source-privacy)核对作者、提交者和签名行，使用公开署名与 GitHub noreply 邮箱。逐条检查待推送的提交、附件和截图，移除个人信息、主机名、本机路径及所有密钥和令牌。
+
+真实 Vault 放在公开仓库外，或在初始化前确认整个目录已被目标项目忽略。只用模拟数据填写 `vault_template/`，让 `.env.example` 的密钥字段保持空白。分享 CLI 输出或向远程模型发送任务日志前先脱敏。发现泄露时暂停发布，立即撤销或轮换已暴露的凭证。
 
 ---
 
